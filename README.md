@@ -4,6 +4,7 @@ Een schuifpuzzel voor één speler. Sleep elk blok over het ponton naar de poort
 
 - 25 levels die steeds lastiger worden en allemaal oplosbaar zijn
 - Vaste palen, pijlblokken die maar in één richting schuiven en bevroren blokken die smelten als er genoeg andere weg zijn
+- Vier seizoenen die vanzelf met de kalender meewisselen, of zelf te kiezen onder de levelknop
 - Sterren op basis van het kleinst mogelijke aantal zetten, met hints en onbeperkt terugdraaien
 - Installeerbaar als app en speelbaar zonder internet
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blokkendok</title>
-<meta name="versie" content="1">
+<meta name="versie" content="2">
 <meta name="description" content="Een schuifpuzzel voor één speler. Sleep elk blok naar de poort in zijn eigen kleur.">
 <meta name="theme-color" content="#ffc98f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,15 +15,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Blokkendok">
 <style>
-/* Haven in avondzon: perzik lucht, turquoise zee, crème ponton. Eén palet voor beide thema's. */
+/* Eén haven in vier seizoenen. De kleuren van lucht, zee en ponton staan in SEIZOEN in het script. */
 @font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{color-scheme:light;--ink:#12343f;--cream:#fff3db;--edge:#dcb988;--sea:#0f6f80;--red:#e8432e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-html{background:var(--sea)}
+html{background:var(--sky,var(--sea))}
 @media (display-mode:standalone){html,body{height:100vh}}
-body{margin:0;isolation:isolate;background:var(--sea);color:var(--ink);font:800 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;isolation:isolate;background:var(--sky,var(--sea));color:var(--ink);font:800 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -35,21 +35,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 4px}
 h1{margin:0;font:400 clamp(30px,8vw,42px)/1 "Lilita One",Nunito,sans-serif}
 #lv{background:var(--ink);color:var(--cream);border-radius:14px;min-height:44px;padding:0 14px;white-space:nowrap}
+#air{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#air i{position:absolute;left:var(--x);top:-30px;width:var(--w);height:var(--w);animation:val var(--t) linear var(--d) infinite}
+#air svg{display:block;width:100%;height:100%;animation:wieg calc(var(--t)/4) ease-in-out infinite alternate}
+#air .m{top:var(--y);left:-60px;animation-name:vlieg}#air .m svg{animation-duration:.9s}
+@keyframes val{to{transform:translate3d(var(--s),calc(100vh + 60px),0)}}
+@keyframes vlieg{to{transform:translate3d(calc(100vw + 120px),-30px,0)}}
+@keyframes wieg{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@media (prefers-reduced-motion:reduce){#air{display:none}}
+/* iOS vervaagt de strook onder de statusbalk, dus de kop begint iets lager */
+@media (display-mode:standalone){header{padding-top:calc(30px + env(safe-area-inset-top))}}
 #info{display:flex;justify-content:space-between;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:0 16px;height:42px;font-size:15px;line-height:1.3}
 #score{white-space:nowrap;flex:none}
 </style>
-<svg id="scene" viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#ffc98f"/><stop offset="1" stop-color="#ffe6bd"/></linearGradient>
-<linearGradient id="b" x2="0" y2="1"><stop stop-color="#35a9ad"/><stop offset=".35" stop-color="#15808f"/><stop offset="1" stop-color="#0b5468"/></linearGradient>
-<pattern id="w" width="120" height="46" patternUnits="userSpaceOnUse"><path d="M8 14q13-11 26 0t26 0M70 36q11-9 22 0t22 0" fill="none" stroke="#8fe0da" stroke-width="3.5" stroke-linecap="round" opacity=".28"/></pattern></defs>
-<path fill="url(#a)" d="M0 0h800v190H0z"/><circle cx="560" cy="150" r="58" fill="#fff6dc"/>
-<path fill="#f3a988" d="M0 160q90-46 190-12t190 6 180-14 240 10v50H0z"/>
-<g fill="#f0a283"><path d="M196 176V86h8v90zM232 176V86h8v90zM150 80h150v9H150zM214 80l8-28 8 28zM160 88h3v30h-3zM154 118h16v13h-16z"/><path d="M640 176v-74h7v74zM670 176v-74h7v74zM600 97h124v7H600zM655 97l6-22 6 22zM706 104h3v26h-3zM699 130h16v12h-16z"/></g>
-<path fill="url(#b)" d="M0 172h800v728H0z"/>
-<path fill="#ffe9bf" opacity=".5" d="M512 176h96l-10 8h-76zM524 190h72l-12 7h-50zM538 203h46l-9 6h-29z"/>
-<g><path fill="#12343f" d="M20 176h150l-16 30H38z"/><path fill="#e8432e" d="M32 198h126l-4 8H38z"/><path fill="#fff3db" d="M32 148h24v28H32z"/><path fill="#ffc21f" d="M64 158h26v18H64z"/><path fill="#2f7df0" d="M92 158h26v18H92z"/><path fill="#35b45a" d="M120 158h26v18h-26zM78 140h26v18H78z"/></g>
-<path fill="url(#w)" d="M0 215h800v685H0z"/>
-</svg>
+<svg id="scene" viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><div id="air" aria-hidden="true"></div>
 <header><h1>Blokkendok</h1><button id="lv" type="button" aria-haspopup="dialog">Level 1</button></header>
 <div id="info"><span id="tip" role="status"></span><span id="score"></span></div>
 
@@ -79,20 +78,24 @@ dialog{border:0;padding:22px 20px;border-radius:24px;background:var(--cream);col
 dialog::backdrop{background:#0b3f50b3}
 dialog h2{margin:0 0 12px;font:400 30px/1.05 "Lilita One",Nunito,sans-serif}
 dialog p{margin:0 0 16px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px;margin-bottom:18px}
+#grid,#sz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:18px}
+#sz button{background:none;border-radius:14px;padding:6px 0;font-size:13px;min-height:62px;box-shadow:inset 0 0 0 2px var(--edge)}
+#sz button[aria-pressed=true]{background:var(--ink);color:var(--cream);box-shadow:none}
+#sz svg{display:block;width:28px;height:28px;margin:0 auto 3px}
+dialog h3{margin:0 0 8px;font:400 20px/1.1 "Lilita One",Nunito,sans-serif}
 #grid button{background:#fff;border-radius:14px;min-height:62px;padding:6px 2px;font:400 23px/1 "Lilita One",Nunito,sans-serif;box-shadow:0 3px 0 var(--edge)}
 #grid button[aria-current]{background:var(--ink);color:var(--cream)}
 .st{display:flex;justify-content:center;gap:2px;margin-top:5px}
-.st svg{width:15px;fill:#d8cbb2}.st svg.y{fill:#f5a800}
+.st svg{width:14px;fill:#d8cbb2}.st svg.y{fill:#f5a800}
 #win{text-align:center}#win .st{gap:6px;margin:2px 0 14px}#win .st svg{width:62px}
-.go{background:var(--red);color:#fff;border-radius:15px;min-height:50px;width:100%;box-shadow:0 4px 0 #a92c1b;font-size:18px}
+.go{background:var(--red);color:#fff;border-radius:15px;min-height:50px;width:100%;box-shadow:0 4px 0 var(--go);font-size:18px}
 .sec{background:none;min-height:44px;width:100%;margin-top:10px;text-decoration:underline;text-underline-offset:3px}
 #nieuw{position:fixed;z-index:5;left:16px;right:16px;top:calc(66px + env(safe-area-inset-top));max-width:420px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:18px;background:var(--ink);color:var(--cream)}
 #nieuw[hidden]{display:none}#nieuw span{flex:1}#nieuw button{background:var(--red);color:#fff;border-radius:12px;min-height:44px;padding:0 18px}
 #versie{margin:14px 0 0;text-align:center;font-size:14px}
 #ls .go{background:var(--ink);box-shadow:0 4px 0 #04161c}
 </style>
-<dialog id="ls" aria-labelledby="lsh"><h2 id="lsh">Kies een level</h2><div id="grid"></div><button class="go" id="lsx" type="button">Terug naar het dok</button><p id="versie"></p></dialog>
+<dialog id="ls" aria-labelledby="lsh"><h2 id="lsh">Kies een level</h2><div id="grid"></div><h3 id="szh">Seizoen</h3><div id="sz" role="group" aria-labelledby="szh"></div><button class="go" id="lsx" type="button">Terug naar het dok</button><p id="versie"></p></dialog>
 <div id="nieuw" role="status" hidden><span>Er is een nieuwe versie.</span><button id="bij" type="button">Bijwerken</button></div>
 <dialog id="win" aria-labelledby="wh"><div class="st" id="ws"></div><h2 id="wh">Dok leeg!</h2><p id="wp"></p><button class="go" id="next" type="button">Volgend level</button><button class="sec" id="re" type="button">Nog een keer spelen</button></dialog>
 
@@ -129,7 +132,82 @@ const LEVELS=[
 const COL=[['#f0503a','#a82616','#ff9a85','Rood'],['#ffc21f','#b97a00','#ffe48a','Geel'],['#2f7df0','#1546a0','#86b8ff','Blauw'],['#35b45a','#14702f','#8be3a0','Groen'],['#9a55e0','#5a2399','#cf9fff','Paars']];
 const $=i=>document.getElementById(i),cv=$('c'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const DX=[0,0,-1,1],DY=[-1,1,0,0],F=.56; // F = dikte van de rand in vakjes
-let S={lvl:0,best:{},mute:false,cur:null},L,P,W,H,pos,mv,last,hist,s=40,dpr=1,shown=[],drag=null,fx=[],bits=[],hintAt=null,busy=0,done=false,floor,gulp=[],shake={};
+let T,S={lvl:0,best:{},mute:false,cur:null,sz:'auto'},L,P,W,H,pos,mv,last,hist,s=40,dpr=1,shown=[],drag=null,fx=[],bits=[],hintAt=null,busy=0,done=false,floor,gulp=[],shake={};
+
+/* ---------- seizoenen ---------- */
+const bol=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+// een laagje sneeuw met een golvende onderrand
+function sneeuw(g,x,y,w,d,z=0){const n=Math.max(2,Math.round(w/.3));for(const[c,e]of[['#a9cbe6',d*.35],['#fff',0]]){g.fillStyle=c;g.beginPath();g.moveTo(x,y+d*.5);g.quadraticCurveTo(x,y,x+d*.7,y);g.lineTo(x+w-d*.7,y);g.quadraticCurveTo(x+w,y,x+w,y+d*.5);for(let i=n;i>0;i--){const a=x+w*i/n,b=x+w*(i-1)/n;g.quadraticCurveTo((a+b)/2,y+d*(1.1+((i*7+z*3)%5)*.28)+e,b,y+d*.55+e*.6)}g.closePath();g.fill()}}
+function bloem(g,x,y,r,c,h='#ffc21f'){for(let i=0;i<5;i++){const a=i*1.2566-1.57;bol(g,x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.48,c)}bol(g,x,y,r*.34,h)}
+const BLAD='M0-10 2.500-5 6-7 5-2 9.500-1.500 6 2 7 6 2 4.500 0 5-2 4.500-7 6-6 2-9.500-1.500-5-2-6-7-2.500-5Z';
+function blad(g,x,y,r,a,c){g.save();g.translate(x,y);g.rotate(a);g.scale(r/10,r/10);g.fillStyle=c;g.fill(new Path2D(BLAD));g.strokeStyle='#5c2a0c';g.lineWidth=1;g.lineCap='round';g.beginPath();g.moveTo(0,-5);g.lineTo(0,10);g.stroke();g.restore()}
+function ster(g,x,y,r,a,c){g.beginPath();for(let i=0;i<10;i++){const q=a+i*.62832,k=i%2?r*.5:r;g.lineTo(x+Math.cos(q)*k,y+Math.sin(q)*k)}g.closePath();g.fillStyle=g.strokeStyle=c;g.lineWidth=r*.28;g.lineJoin='round';g.fill();g.stroke()}
+const hoek=(w,h)=>[[.27,.27,0],[w-.27,.27,1],[.27,h-.29,2],[w-.27,h-.29,3]];
+
+/* losse stukken voor het havenbeeld, de kim ligt op y=205 */
+const kraan=(c,sn)=>`<g transform="translate(6 29)" fill="${c}"><path d="M196 176V86h8v90zM232 176V86h8v90zM150 80h150v9H150zM214 80l8-28 8 28zM160 88h3v30h-3zM154 118h16v13h-16zM640 176v-74h7v74zM670 176v-74h7v74zM600 97h124v7H600zM655 97l6-22 6 22zM706 104h3v26h-3zM699 130h16v12h-16z"/>${sn?'<path fill="#fff" d="M150 80q0-6 7-6h52q5 0 7 6zM228 80q2-6 7-6h58q7 0 7 6zM600 97q0-5 6-5h44q4 0 5 5zM667 97q1-5 5-5h46q6 0 6 5zM154 118q1-4 5-4h6q4 0 5 4zM699 130q1-4 5-4h6q4 0 5 4z"/>':''}</g>`;
+const toren=(sn,licht)=>`<g><path fill="#fff" d="M406 208l5-76h18l5 76z"/><path fill="#e8432e" d="M409.800 150l1.200-18h18l1.200 18zM407.300 188l1.300-20h22.800l1.300 20z"/><path fill="#12343f" d="M407 126h26v7h-26zM412 110h16v16h-16z"/><path fill="${licht}" d="M415 113h10v11h-10z"/><path fill="#e8432e" d="M409 111q11-17 22 0z"/>${sn?'<path fill="#fff" d="M408 111q3-13 12-13t12 13q-4 3-7 0-4 4-7 0-5 4-10 0z"/>':''}</g>`;
+const boot=(x,sn)=>`<g transform="translate(${x} 44)"><path fill="#12343f" d="M20 176h150l-16 30H38z"/><path fill="#e8432e" d="M32 198h126l-4 8H38z"/><path fill="#fff3db" d="M32 148h24v28H32z"/><path fill="#7fc4d8" d="M36 153h16v7H36z"/><path fill="#ffc21f" d="M64 158h26v18H64z"/><path fill="#2f7df0" d="M92 158h26v18H92z"/><path fill="#35b45a" d="M120 158h26v18h-26z"/><path fill="#9a55e0" d="M78 140h26v18H78z"/>${sn?'<path fill="#fff" d="M30 149q1-7 8-7h12q7 0 8 7-4 4-7 0-5 5-9 0-6 5-12 0zM76 141q1-6 7-6h16q6 0 7 6-5 4-9 0-6 4-11 0-5 4-10 0zM106 159q1-5 6-5h28q7 0 8 5-6 4-12 0-8 4-15 0-8 4-15 0z"/>':''}</g>`;
+const spar=(x,y,h,sn)=>`<path fill="#5a4a4a" d="M${x-2} ${y-4}h4v6h-4z"/>`+[0,1,2].map(i=>{const w=h*(.42-i*.09),b=y-3-i*h*.27,t=b-h*.45;return`<path fill="#3d7a78" d="M${x-w} ${b}L${x} ${t}L${x+w} ${b}z"/>`+(sn?`<path fill="#fff" d="M${x-w*.5} ${(b+t)/2}L${x} ${t}L${x+w*.5} ${(b+t)/2}q${-w*.25} ${h*.09} ${-w*.5} 0q${-w*.25} ${h*.09} ${-w*.5} 0z"/>`:'')}).join('');
+const boom=(x,y,r,c,l)=>`<path fill="#7a4a33" d="M${x-2} ${y-r}h4v${r+1}h-4z"/><circle cx="${x}" cy="${y-r*1.7}" r="${r}" fill="${c}"/><circle cx="${x-r*.7}" cy="${y-r*1.2}" r="${r*.7}" fill="${c}"/><circle cx="${x+r*.7}" cy="${y-r*1.2}" r="${r*.7}" fill="${c}"/><circle cx="${x-r*.3}" cy="${y-r*1.95}" r="${r*.45}" fill="${l}"/>`;
+const schots=(x,y,w)=>`<path fill="#8fbfdd" d="M${x} ${y+8}l${w*.12}-14h${w*.72}l${w*.16} 14-${w*.14} 14H${x+w*.16}z"/><path fill="#fff" d="M${x} ${y+4}l${w*.12}-14h${w*.72}l${w*.16} 14-${w*.14} 11H${x+w*.16}z"/>`;
+const eend=(x,y,k,c,kop)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-34 12q34 9 72 0" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/><path fill="${c}" d="M-30-6q8 2 14 0 6-6 20-6 4-20 16-20 12 0 12 13 0 9-6 14 0 15-24 17-28 1-32-18z"/><path fill="${kop}" d="M4-14q2-18 16-18 12 0 12 13 0 5-3 9-12 6-25-4z"/><path fill="#ff9d2e" d="M31-22l13 4-13 5z"/><circle cx="23" cy="-21" r="2.600" fill="#10242b"/></g>`;
+const zeil=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})"><path fill="#fff" d="M2-62v52h34z"/><path fill="${c}" d="M-3-54v44h-24z"/><path fill="#7a4a33" d="M-1.500-66h3v62h-3z"/><path fill="#12343f" d="M-34-6h72q-6 16-16 16h-40q-12 0-16-16z"/></g>`;
+const drijfblad=(x,y,k,a,c)=>`<g transform="translate(${x} ${y})"><ellipse cy="${k*7}" rx="${k*10}" ry="${k*3}" fill="#0a3340" opacity=".3"/><path transform="rotate(${a}) scale(${k})" fill="${c}" d="${BLAD}"/></g>`;
+const wit='#fff8ea';
+
+const SEIZOEN={
+lente:{naam:'Lente',sky:'#a5dcf5',css:{ink:'#173f3a',cream:'#fff8ea',edge:'#cdbb8b',sea:'#1a8f92',red:'#d9366f'},go:'#96204a',dok:['#fff6e2','#c5a76c','#ead9ae'],vloer:['#17454a','#205a5e'],
+  licht:['#a5dcf5','#fdeef0'],zee:['#5cc9bf','#2a9f9f','#0f6b78'],golf:'#c4f5ea',
+  beeld:()=>`<circle cx="555" cy="158" r="44" fill="#fff6c9"/><g fill="#fff" opacity=".85"><path d="M60 92q4-22 28-20 10-18 32-8 24-4 26 28zM660 70q4-20 24-18 12-16 32-4 22-2 24 22z"/></g>
+   <path fill="#a9dba0" d="M0 176q110-40 230-10t230 4 340-12v50H0z"/>${kraan('#c3dcd6')}<path fill="#7cc27a" d="M0 192q160-20 330-6t470-8v32H0z"/>
+   ${[['#f0503a',0],['#ffc21f',1],['#ff7fb0',2],['#9a55e0',3]].map(([c,i])=>`<path fill="${c}" d="M${446+i*8} ${187+i*5}q90-7 354-${7-i*.5}v5q-264 0-354 7z"/>`).join('')}
+   <g><path fill="#8a5a3c" d="M690 186l7-44h20l7 44z"/><path fill="#5d3a26" d="M694 143q13-16 26 0z"/><path d="M707 138L676 112M707 138L738 164M707 138L733 107M707 138L681 169" stroke="#fff" stroke-width="6"/></g>
+   ${boom(222,197,15,'#ffb3cf','#ffd9e6')}${boom(268,200,11,'#ff9dc0','#ffcfe0')}${boom(366,200,13,'#ffb3cf','#ffd9e6')}${boom(120,196,17,'#ffb3cf','#ffd9e6')}${boom(56,199,13,'#ff9dc0','#ffcfe0')}${boom(596,186,11,'#ff9dc0','#ffcfe0')}`,
+  water:()=>eend(110,380,1.25,wit,wit)+eend(52,398,.62,'#ffd84a','#ffd84a')+eend(24,408,.55,'#ffd84a','#ffd84a')+eend(430,782,1,'#b98a5c','#1f7a4a')+eend(368,792,.55,'#ffd84a','#ffd84a')+eend(334,796,.5,'#ffd84a','#ffd84a')+eend(690,470,1.1,'#b98a5c','#1f7a4a'),
+  rand(g,w,h){for(const[x,y,i]of hoek(w,h)){const m=i%2?-1:1,n=i<2?1:-1;for(const[a,b]of[[.2,.02],[.02,.2]]){g.save();g.translate(x+a*m,y+b*n);g.rotate(a>b?.3*m*n:1.2*m*n);g.fillStyle='#4fae5b';g.beginPath();g.ellipse(0,0,.15,.07,0,0,7);g.fill();g.restore()}bloem(g,x,y,.2,i%3?'#ff9dc0':'#fff');}},
+  hoed(g){bloem(g,.24,-.02,.15,'#fff')},
+  lucht:['<ellipse cx="10" cy="10" rx="9" ry="5.500" fill="#ffb3cf"/><path d="M2 10h12" stroke="#ff85b0" stroke-width="1.200"/>',16,11,17,11]},
+zomer:{naam:'Zomer',sky:'#6fd0f7',css:{ink:'#0f3550',cream:'#fff6dc',edge:'#e0b96a',sea:'#0f86a8',red:'#e8432e'},go:'#a92c1b',dok:['#fff0cd','#d9a552','#efd08f'],vloer:['#12445c','#1a5873'],
+  licht:['#6fd0f7','#dff6ff'],zee:['#48d3d6','#17a5bf','#0a6590'],golf:'#d2fbf5',
+  beeld:()=>`<circle cx="548" cy="142" r="74" fill="#fff3a8" opacity=".55"/><circle cx="548" cy="142" r="52" fill="#ffdf4d"/><g fill="#fff"><path d="M40 98q4-22 28-20 10-20 34-8 26-4 28 28zM664 74q4-20 24-18 12-18 34-4 22-2 24 22z"/></g>
+   ${kraan('#9fd3e6')}<path fill="#f6dc9c" d="M0 190q90-34 190-14 90 16 170 6 90-14 190 2t250-14v40H0z"/><path fill="#8fc27a" d="M30 184q8-16 14 0 6-18 14-2 8-14 12 4zM206 181q7-14 12 0 6-16 13 2zM596 186q8-16 13 0 7-16 14 2zM742 180q7-14 12 0 6-16 13 2z"/>
+   ${[[92,'#f0503a'],[286,'#2f7df0'],[652,'#ff7fb0']].map(([x,c])=>`<g transform="translate(${x} 200)"><path d="M0 0V-24" stroke="#7a4a33" stroke-width="3"/><path fill="${c}" d="M-22-18q4-20 22-20t22 20z"/><path fill="#fff" d="M-8-18q0-18 8-20 8 2 8 20z"/></g>`).join('')}`,
+  water:()=>zeil(500,238,.62,'#f0503a')+zeil(118,392,1.15,'#ffc21f')+zeil(700,330,.9,'#ff7fb0')+`<g transform="translate(690 490)"><ellipse cy="10" rx="52" ry="17" fill="#07506e" opacity=".35"/><ellipse rx="50" ry="22" fill="#fff"/><path fill="#f0503a" d="M-50 0q2-16 22-20l10 10q-10 3-12 10zM50 0q-2 16-22 20l-10-10q10-3 12-10zM-12-21.500h24V-9h-24zM-12 9h24v12.500h-24z"/><ellipse rx="22" ry="8" fill="#17a5bf"/></g><g transform="translate(400 780)"><ellipse cy="19" rx="26" ry="7" fill="#07506e" opacity=".35"/><circle r="22" fill="#fff"/><path fill="#f0503a" d="M0-22a22 22 0 0 1 19 11L0 0z"/><path fill="#ffc21f" d="M19 11A22 22 0 0 1 0 22V0z"/><path fill="#2f7df0" d="M-19 11a22 22 0 0 1 0-22L0 0z"/></g>`,
+  rand(g,w,h){for(const[x,y,i]of hoek(w,h)){if(i%3)ster(g,x,y,.17,i*.4-1.4,'#ff8a5c');else{const p=(a,c,k)=>{g.fillStyle=c;g.beginPath();g.moveTo(x,y+.17);g.arc(x,y+.02,k,Math.PI*1.08-a,-.08*Math.PI+a);g.closePath();g.fill()};p(0,'#ff9dc0',.2);g.strokeStyle='#d9608c';g.lineWidth=.03;for(const a of[-2.5,-2,-1.57,-1.14,-.64]){g.beginPath();g.moveTo(x,y+.14);g.lineTo(x+Math.cos(a)*.17,y+.02+Math.sin(a)*.17);g.stroke()}}}},
+  hoed(g){g.fillStyle='#b9822f';g.beginPath();g.ellipse(0,.03,.36,.07,0,0,7);g.fill();g.fillStyle='#ffe9ae';g.beginPath();g.ellipse(0,.01,.36,.065,0,0,7);g.fill();g.beginPath();g.moveTo(-.19,.01);g.quadraticCurveTo(-.18,-.19,0,-.19);g.quadraticCurveTo(.18,-.19,.19,.01);g.fill();g.fillStyle='#12343f';g.fillRect(-.19,-.055,.38,.055)},
+  lucht:['<path d="M1 9q5-6 9 1 4-7 9-1" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>',3,30,24,14,'m']},
+herfst:{naam:'Herfst',sky:'#ffc081',css:{ink:'#3a2415',cream:'#fff0d6',edge:'#d6a767',sea:'#17626b',red:'#d2451e'},go:'#8f2a0e',dok:['#f8deb0','#b5793c','#dfb679'],vloer:['#3a2a26','#4d3932'],
+  licht:['#ffc081','#ffe9c4'],zee:['#3f9c9a','#1d7078','#0e4552'],golf:'#a5d8cd',
+  beeld:()=>`<circle cx="556" cy="172" r="54" fill="#fff3cf"/><path transform="translate(84 -14)" d="M596 70l-22 14 20 0M574 84l-24 13 21 2M574 84l22 14M594 98l24 13" fill="none" stroke="#7a4a33" stroke-width="3.500" stroke-linecap="round" opacity=".75"/>
+   <path fill="#f3a978" d="M0 176q90-46 190-14t190 6 180-14 240 10v50H0z"/>${kraan('#e39b74')}<path fill="#c98a45" d="M0 194q160-18 330-6t470-8v30H0z"/>
+   ${boom(214,198,15,'#d9541e','#f08a3c')}${boom(256,201,11,'#e8a020','#ffd05a')}${boom(352,201,12,'#b5381c','#e0602c')}${boom(378,202,9,'#e8a020','#ffd05a')}${boom(486,198,12,'#d9541e','#f08a3c')}${boom(518,200,9,'#b5381c','#e0602c')}${boom(120,197,17,'#e8a020','#ffd05a')}${boom(76,199,13,'#b5381c','#e0602c')}${boom(36,200,11,'#d9541e','#f08a3c')}${boom(604,197,13,'#e8a020','#ffd05a')}${boom(748,193,16,'#d9541e','#f08a3c')}`,
+  water:()=>[[70,360,2.4,20,'#e8762c'],[150,430,1.7,-40,'#ffc04a'],[60,500,2,70,'#c9401c'],[670,340,1.8,-20,'#ffc04a'],[742,410,2.5,40,'#c9401c'],[690,500,2,-70,'#e8762c'],[330,776,1.9,15,'#e8762c'],[402,790,1.5,-50,'#ffc04a'],[474,772,1.8,60,'#c9401c']].map(a=>drijfblad(...a)).join(''),
+  rand(g,w,h){for(const[x,y,i]of hoek(w,h)){blad(g,x+(i%2?-.13:.13),y+(i<2?.03:-.03),.19,i+.9,'#e8a020');blad(g,x,y,.22,i*1.3-.5,i%3?'#c9401c':'#e0662a')}},
+  hoed(g){blad(g,.2,-.04,.2,.5,'#9c4a1a')},
+  lucht:[`<g transform="translate(10 10)"><path fill="#d9541e" d="${BLAD}"/></g>`,16,20,15,9]},
+winter:{naam:'Winter',sky:'#b4cfea',css:{ink:'#152f4d',cream:'#f7fbff',edge:'#a9c3dc',sea:'#2f6d96',red:'#d63a34'},go:'#942019',dok:['#cf9a66','#84542d','#a8733f'],vloer:['#1c3450','#274666'],
+  licht:['#b4cfea','#fbe3e4'],zee:['#7db9d6','#3f86b0','#1c4c74'],golf:'#d9f0fb',
+  beeld:()=>`<circle cx="556" cy="168" r="46" fill="#fffaf0"/><path fill="#d3e2f2" d="M0 170q90-52 190-16t190 6 180-22 240 16v56H0z"/>${kraan('#8fabc9',1)}<path fill="#fff" d="M0 190q160-26 330-8t470-8v36H0z"/><path fill="#d8e8f5" d="M0 203q200-10 420-3t380-5v14H0z"/>
+   ${spar(212,199,40,1)}${spar(240,202,28,1)}${spar(364,202,34,1)}${spar(386,203,24,1)}${spar(478,200,30,1)}${spar(502,201,22,1)}${spar(112,198,46,1)}${spar(78,201,32,1)}${spar(40,199,40,1)}${spar(612,199,36,1)}${spar(752,196,44,1)}
+   <g transform="translate(454 203)"><circle cy="-9" r="10" fill="#fff"/><circle cy="-24" r="7.500" fill="#fff"/><circle cy="-9" r="10" fill="none" stroke="#b9d2e6" stroke-width="1.500"/><circle cy="-24" r="7.500" fill="none" stroke="#b9d2e6" stroke-width="1.500"/><path fill="#d63a34" d="M-8-20h16v4H3l1 8H0l-1-8h-7z"/><path fill="#ff9d2e" d="M0-25l8 2-8 1.500z"/><path fill="#152f4d" d="M-9-31H9v3H-9zM-5.500-40h11v10h-11z"/></g>`,
+  water:()=>schots(448,232,70)+schots(560,250,56)+schots(34,330,120)+schots(120,470,84)+schots(640,360,110)+schots(716,480,72)+schots(330,776,120)+schots(476,792,60)+`<g transform="translate(94 322)"><path fill="#66788c" d="M-44 6q-6-12-14-14 14-2 20 6 14-10 30-14 4-22 22-22 18 0 18 20 0 20-20 24z"/><circle cx="8" cy="-20" r="2.800" fill="#10242b"/><circle cx="22" cy="-20" r="2.800" fill="#10242b"/><ellipse cx="15" cy="-12" rx="9" ry="6.500" fill="#cfd9e3"/><circle cx="15" cy="-15" r="2.600" fill="#10242b"/></g>`,
+  rand(g,w,h){sneeuw(g,.1,.02,w-.2,.17,1);sneeuw(g,.08,h-F+.1,F-.1,.1,2);sneeuw(g,F,h-F+.1,w-2*F,.1,4);sneeuw(g,w-F+.02,h-F+.1,F-.1,.1,3)},
+  hoed(g,b,d){g.fillStyle=d;g.beginPath();g.moveTo(-.2,.03);g.quadraticCurveTo(-.2,-.17,0,-.17);g.quadraticCurveTo(.2,-.17,.2,.03);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(-.235,-.03,.47,.085,.04);g.fill();bol(g,0,-.17,.065,'#fff')},
+  lucht:['<circle cx="10" cy="10" r="8" fill="#fff"/>',54,4,12,7]}};
+const IKOON={auto:'<rect x="3" y="5" width="18" height="16" rx="3.500" fill="none" stroke="currentColor" stroke-width="2.400"/><path d="M3 10.500h18M8 2.500v5M16 2.500v5" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>',
+  lente:'<g fill="#ff85b0"><circle cx="12" cy="6.500" r="4.200"/><circle cx="17.300" cy="10.300" r="4.200"/><circle cx="15.300" cy="16.500" r="4.200"/><circle cx="8.700" cy="16.500" r="4.200"/><circle cx="6.700" cy="10.300" r="4.200"/></g><circle cx="12" cy="12" r="3" fill="#ffc21f"/>',
+  zomer:'<circle cx="12" cy="12" r="5.200" fill="#ffb800"/><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100" stroke="#ffb800" stroke-width="2.600" stroke-linecap="round"/>',
+  herfst:`<g transform="translate(12 11.500) scale(1.080)"><path fill="#e0662a" d="${BLAD}"/><path d="M0-4v13" stroke="#8f3a10" stroke-width="1.300" stroke-linecap="round"/></g>`,
+  winter:'<path d="M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3M3 10.500l4-1-1-4M21 13.500l-4 1 1 4M21 10.500l-4-1 1-4M3 13.500l4 1-1 4" fill="none" stroke="#5aa9dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'};
+// automatisch wisselt op 1 maart, 1 juni, 1 september en 1 december
+const nu=()=>SEIZOEN[S.sz]?S.sz:['winter','lente','zomer','herfst'][Math.floor((new Date().getMonth()+1)%12/3)];
+function tooi(){const id=nu();T=SEIZOEN[id];T.id=id;const r=document.documentElement.style;for(const k in T.css)r.setProperty('--'+k,T.css[k]);r.setProperty('--go',T.go);r.setProperty('--sky',T.sky);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=T.sky;const st=(a,o)=>a.map((c,i)=>`<stop offset="${o[i]}" stop-color="${c}"/>`).join('');
+  $('scene').innerHTML=`<defs><linearGradient id="a" x2="0" y2="1">${st(T.licht,[0,1])}</linearGradient><linearGradient id="b" x2="0" y2="1">${st(T.zee,[0,.3,1])}</linearGradient><pattern id="w" width="120" height="46" patternUnits="userSpaceOnUse"><path d="M8 14q13-11 26 0t26 0M70 36q11-9 22 0t22 0" fill="none" stroke="${T.golf}" stroke-width="3.500" stroke-linecap="round" opacity=".3"/></pattern></defs>
+   <path fill="url(#a)" d="M0 0h800v215H0z"/>${T.beeld()}${toren(id==='winter',id==='zomer'?'#cfeefc':'#ffe08a')}<path fill="url(#b)" d="M0 205h800v695H0z"/><path fill="url(#w)" d="M0 230h800v670H0z"/>${boot(200,id==='winter')}${T.water()}`;
+  const[v,n,w,t,ds,kl]=T.lucht;$('air').innerHTML=Array.from({length:n},(_,i)=>{const a=(i*.618)%1,b=(i*.371+.13)%1,d=t+b*ds;return`<i class="${kl||''}" style="--x:${(a*104-2).toFixed(1)}%;--y:${8+b*9}%;--w:${(w+b*w*.9).toFixed(1)}px;--t:${d.toFixed(1)}s;--d:${(-a*b*97%d).toFixed(1)}s;--s:${(b*90-30).toFixed(0)}px"><svg viewBox="0 0 20 20">${v}</svg></i>`}).join('')}
+function seizoenen(){$('sz').innerHTML=['auto',...Object.keys(SEIZOEN)].map(k=>`<button type="button" data-s="${k}" aria-pressed="${k===(SEIZOEN[S.sz]?S.sz:'auto')}"${k==='auto'?' aria-label="Automatisch, volgt de kalender"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[k]}</svg>${k==='auto'?'Auto':SEIZOEN[k].naam}</button>`).join('')}
 
 /* ---------- regels ---------- */
 function load(n,cur){
@@ -225,25 +303,29 @@ function sprite(p,ice){const k=ice?'i':'n';if(p.spr[k])return p.spr[k];
     for(const[u,v]of[[.29,.25],[.71,.25],[.29,.66],[.71,.66]]){g.fillStyle=d;shape(g,p.c,i+u,j+v+.035,.128);g.globalAlpha=.55;g.fill();g.globalAlpha=1;g.fillStyle=l;shape(g,p.c,i+u,j+v-.02,.128);g.fill();g.fillStyle=b;shape(g,p.c,i+u,j+v+.006,.112);g.fill()}}
   if(p.ax){const[i,j]=p.cells[p.cells.length-1];g.save();g.translate(i+.5,j+.455);if(p.ax===2)g.rotate(Math.PI/2);g.lineCap=g.lineJoin='round'; // dubbele pijl op het laatste vakje
     for(const[k,o]of[[d,.035],['#fff',0]]){g.strokeStyle=k;g.lineWidth=.1;g.beginPath();const u=p.ax===1?0:o,v=p.ax===1?o:0;g.moveTo(-.3+u,v);g.lineTo(.3+u,v);g.moveTo(-.14+u,-.17+v);g.lineTo(-.31+u,v);g.lineTo(-.14+u,.17+v);g.moveTo(.14+u,-.17+v);g.lineTo(.31+u,v);g.lineTo(.14+u,.17+v);g.stroke()}g.restore()}
+  if(!ice&&P.indexOf(p)%3===0){g.save();g.translate(face[0]+.5,face[1]+.2);T.hoed(g,b,d);g.restore()}
   if(ice){g.globalAlpha=.5;blob(g,p,.025,-.04,'#bfeaf7');g.globalAlpha=1;g.strokeStyle='#ffffffd0';g.lineWidth=.045;g.lineCap='round';
     for(const[i,j]of p.cells){g.beginPath();g.moveTo(i+.16,j+.34);g.lineTo(i+.36,j+.12);g.moveTo(i+.64,j+.8);g.lineTo(i+.84,j+.56);g.moveTo(i+.74,j+.84);g.lineTo(i+.85,j+.72);g.stroke()}}
   return p.spr[k]=c}
 function board(){floor=document.createElement('canvas');floor.width=cv.width;floor.height=cv.height;const g=floor.getContext('2d');g.scale(s*dpr,s*dpr);
   const w=W+2*F,h=H+2*F;
-  g.fillStyle='#07384a80';g.beginPath();g.roundRect(.03,.2,w-.06,h,.5);g.fill();
-  g.fillStyle='#c79a63';g.beginPath();g.roundRect(0,.1,w,h,.46);g.fill();
-  g.fillStyle='#fff3db';g.beginPath();g.roundRect(0,0,w,h-.02,.46);g.fill();
-  g.fillStyle='#ecd2a3';for(const[x,y]of[[.28,.28],[w-.28,.28],[.28,h-.3],[w-.28,h-.3]]){g.beginPath();g.arc(x,y,.1,0,7);g.fill()}
-  g.fillStyle='#d2ab74';g.beginPath();g.roundRect(F-.09,F-.09,W+.18,H+.18,.2);g.fill();
-  g.fillStyle='#17424f';g.beginPath();g.roundRect(F-.04,F-.04,W+.08,H+.08,.16);g.fill();
-  g.translate(F,F);g.fillStyle='#1f505e';for(let y=0;y<H;y++)for(let x=0;x<W;x++){g.beginPath();g.roundRect(x+.05,y+.05,.9,.9,.13);g.fill()}
-  for(const k of L.wall){const x=k%W,y=k/W|0;g.fillStyle='#a97f4c';g.beginPath();g.roundRect(x+.02,y+.05,.96,.95,.14);g.fill();g.fillStyle='#fff3db';g.beginPath();g.roundRect(x+.02,y,.96,.88,.14);g.fill();
-    g.fillStyle='#b98f5b';g.beginPath();g.arc(x+.5,y+.47,.27,0,7);g.fill();g.fillStyle='#12343f';g.beginPath();g.arc(x+.5,y+.41,.25,0,7);g.fill();g.fillStyle='#2d5a68';g.beginPath();g.arc(x+.5,y+.38,.16,0,7);g.fill()}}
+  const[fr,ed,nail]=T.dok;
+  g.fillStyle='#04243866';g.beginPath();g.roundRect(.03,.2,w-.06,h,.5);g.fill();
+  g.fillStyle=ed;g.beginPath();g.roundRect(0,.1,w,h,.46);g.fill();
+  g.fillStyle=fr;g.beginPath();g.roundRect(0,0,w,h-.02,.46);g.fill();
+  g.fillStyle=nail;for(const[x,y]of[[.28,.28],[w-.28,.28],[.28,h-.3],[w-.28,h-.3]]){g.beginPath();g.arc(x,y,.1,0,7);g.fill()}
+  T.rand(g,w,h);
+  g.fillStyle=ed;g.beginPath();g.roundRect(F-.09,F-.09,W+.18,H+.18,.2);g.fill();
+  g.fillStyle=T.vloer[0];g.beginPath();g.roundRect(F-.04,F-.04,W+.08,H+.08,.16);g.fill();
+  g.translate(F,F);g.fillStyle=T.vloer[1];for(let y=0;y<H;y++)for(let x=0;x<W;x++){g.beginPath();g.roundRect(x+.05,y+.05,.9,.9,.13);g.fill()}
+  for(const k of L.wall){const x=k%W,y=k/W|0;g.fillStyle=ed;g.beginPath();g.roundRect(x+.02,y+.05,.96,.95,.14);g.fill();g.fillStyle=fr;g.beginPath();g.roundRect(x+.02,y,.96,.88,.14);g.fill();
+    g.fillStyle='#b98f5b';g.beginPath();g.arc(x+.5,y+.47,.27,0,7);g.fill();g.fillStyle='#12343f';g.beginPath();g.arc(x+.5,y+.41,.25,0,7);g.fill();g.fillStyle='#2d5a68';g.beginPath();g.arc(x+.5,y+.38,.16,0,7);g.fill();if(T.id==='winter')sneeuw(g,x+.04,y+.01,.92,.13,k)}}
 function gate(k,t){const[sd,a,l,c]=L.g[k],[b,d,hi]=COL[c],v=sd<2,on=drag&&P[drag.i].c===c||hintAt&&hintAt.k===k,g=cx;
   const u=Math.max(0,1-(t-gulp[k])/300),push=calm.matches?0:Math.sin(u*Math.PI)*.1;g.save();
   if(sd===0)g.translate(a,-F);if(sd===1)g.translate(a,H);if(sd===2)g.translate(-F,a);if(sd===3)g.translate(W,a);
   const w=v?l:F,h=v?F:l;g.translate(DX[sd]*push,DY[sd]*push);
   g.fillStyle=d;g.beginPath();g.roundRect(.02,.02,w-.04,h+.04,.12);g.fill();g.fillStyle=on?hi:b;g.beginPath();g.roundRect(.02,.02,w-.04,h-.1,.12);g.fill();
+  if(T.id==='winter')sneeuw(g,.04,.015,w-.08,.085,k+3);
   const bob=calm.matches?0:Math.sin(t/(on?130:420))*.03;
   for(let i=0;i<l;i++){const x=(v?i+.5:F/2)+DX[sd]*bob,y=(v?F/2-.03:i+.47)+DY[sd]*bob;
     if(l>1&&i%2===(l===3?0:1)||l===1&&false){g.fillStyle='#fff';shape(g,c,x,y,.13);g.fill()}
@@ -254,7 +336,7 @@ function piece(i,x,y,t,up){const p=P[i],g=cx,ice=p.ice-gone();g.save();g.transla
   if(shake[i]){const e=(t-shake[i])/320;if(e<1)g.translate(Math.sin(e*22)*.06*(1-e),0);else delete shake[i]}
   if(up){g.globalAlpha=.32;blob(g,p,.03,.16,'#02161d');g.globalAlpha=1;g.translate(0,-.05)}
   g.drawImage(sprite(p,ice>0),-.3,-.3,p.w+.6,p.h+.6);
-  const[a,b]=p.cells[0],X=a+.5,Y=b+.44;
+  const[a,b]=p.cells[0],X=a+.5,Y=b+.46;
   if(ice>0){g.fillStyle='#12343f';g.beginPath();g.arc(X,Y,.29,0,7);g.fill();g.fillStyle='#fff';g.font='400 .42px "Lilita One",Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ice,X,Y+.03)}
   else{const[lx,ly]=look(p,x+X,y+Y),bl=!calm.matches&&(t+i*977)%4300<130;
     for(const m of[-.17,.17]){if(bl){g.strokeStyle=COL[p.c][1];g.lineWidth=.05;g.lineCap='round';g.beginPath();g.moveTo(X+m-.1,Y-.05);g.lineTo(X+m+.1,Y-.05);g.stroke()}
@@ -295,9 +377,11 @@ $('keys').addEventListener('keydown',e=>{const d=['ArrowUp','ArrowDown','ArrowLe
   const q=pos[i],x=q%W,y=q/W|0,o=occ(pos,i),k=exit(p,q,o);if(k>=0&&L.g[k][0]===d){leave(i,k,x,y);const n=[...$('keys').children].find(v=>!v.hidden);n&&n.focus()}else if(free(p,x+DX[d],y+DY[d],o)){tone(200,.05,.06);commit(i,q+DX[d]+DY[d]*W)}else shake[i]=performance.now()});
 
 /* ---------- knoppen ---------- */
-function levels(){$('grid').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-n="${i}" ${i===S.lvl?'aria-current="true"':''}><span style="position:absolute;clip-path:inset(50%)">Level </span>${i+1}<span class="st">${star(S.best[i]?stars(S.best[i],l.par):0)}</span></button>`).join('');$('ls').showModal();const c=$('grid').querySelector('[aria-current]');c&&c.scrollIntoView({block:'center'})}
+function levels(){$('grid').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-n="${i}" ${i===S.lvl?'aria-current="true"':''}><span style="position:absolute;clip-path:inset(50%)">Level </span>${i+1}<span class="st">${star(S.best[i]?stars(S.best[i],l.par):0)}</span></button>`).join('');seizoenen();$('ls').showModal();$('ls').scrollTop=0;const c=$('grid').querySelector('[aria-current]');c&&c.focus({preventScroll:true})}
 $('lv').onclick=levels;$('lsx').onclick=()=>{$('ls').close();if(done)load(S.lvl)};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('ls').close();load(+b.dataset.n)};
+$('sz').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sz=b.dataset.s;tooi();size();save();seizoenen()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&L&&T.id!==nu()){tooi();size()}});
 $('undo').onclick=undo;$('again').onclick=()=>load(S.lvl);$('re').onclick=()=>{$('win').close();load(S.lvl)};
 $('next').onclick=()=>{$('win').close();S.lvl<LEVELS.length-1?load(S.lvl+1):levels()};
 $('win').addEventListener('cancel',e=>e.preventDefault());$('ls').addEventListener('cancel',()=>{if(done)load(S.lvl)});
@@ -312,7 +396,7 @@ const vul=()=>{const h=navigator.standalone&&innerWidth===screen.width&&screen.h
 vul();addEventListener('resize',vul);addEventListener('pageshow',vul);
 let o;try{o=JSON.parse(localStorage.getItem('blokkendok1'))}catch(e){}
 if(o&&typeof o==='object')S={...S,...o,best:o.best||{}};
-load(S.lvl,S.cur);requestAnimationFrame(frame);
+tooi();load(S.lvl,S.cur);requestAnimationFrame(frame);
 navigator.storage?.persist?.().catch(()=>{});
 /* ---------- bijwerken ---------- */
 const VERSIE=document.querySelector('meta[name=versie]').content;$('versie').textContent='Versie '+VERSIE;
