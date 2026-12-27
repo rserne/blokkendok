@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blokkendok</title>
-<meta name="versie" content="6">
+<meta name="versie" content="7">
 <meta name="description" content="Een schuifpuzzel voor één speler. Sleep elk blok naar de poort in zijn eigen kleur.">
 <meta name="theme-color" content="#ffc98f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -157,11 +157,8 @@ const schots=(x,y,w)=>`<path fill="#8fbfdd" d="M${x} ${y+8}l${w*.12}-14h${w*.72}
 const eend=(x,y,k,c,kop)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-34 12q34 9 72 0" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/><path fill="${c}" d="M-30-6q8 2 14 0 6-6 20-6 4-20 16-20 12 0 12 13 0 9-6 14 0 15-24 17-28 1-32-18z"/><path fill="${kop}" d="M4-14q2-18 16-18 12 0 12 13 0 5-3 9-12 6-25-4z"/><path fill="#ff9d2e" d="M31-22l13 4-13 5z"/><circle cx="23" cy="-21" r="2.600" fill="#10242b"/></g>`;
 const zeil=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})"><path fill="#fff" d="M2-62v52h34z"/><path fill="${c}" d="M-3-54v44h-24z"/><path fill="#7a4a33" d="M-1.500-66h3v62h-3z"/><path fill="#12343f" d="M-34-6h72q-6 16-16 16h-40q-12 0-16-16z"/></g>`;
 const drijfblad=(x,y,k,a,c)=>`<g transform="translate(${x} ${y})"><ellipse cy="${k*7}" rx="${k*10}" ry="${k*3}" fill="#0a3340" opacity=".3"/><path transform="rotate(${a}) scale(${k})" fill="${c}" d="${BLAD}"/></g>`;
-// reddingsband, schuin van boven gezien, met touw en waterkringen
-const band=(x,y,k)=>{const ring=(w,r)=>`<circle r="43" fill="none" stroke="${w}" stroke-width="32"/><circle r="43" fill="none" stroke="${r}" stroke-width="32" pathLength="8" stroke-dasharray="1 1" stroke-dashoffset=".5"/>`,p='transform="scale(1 .46)"';
-  return`<g transform="translate(${x} ${y}) scale(${k})"><g transform="translate(0 13) scale(1 .46)" fill="none" stroke="#fff" stroke-linecap="round"><circle r="72" stroke-width="4" opacity=".5" pathLength="100" stroke-dasharray="22 9 14 30 17 8"/></g><g transform="translate(0 10) scale(1 .46)"><circle r="60" fill="#07506e" opacity=".35"/></g>
-   <g transform="translate(0 8) scale(1 .46)">${ring('#b9cbd6','#a82616')}</g><g ${p}>${ring('#fff','#f0503a')}<circle r="31" fill="none" stroke="#0a3a52" stroke-width="7" opacity=".16"/><circle r="51" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55" pathLength="100" stroke-dasharray="17 83" stroke-dashoffset="-54"/></g>
-   <path fill="none" stroke="#e9c98a" stroke-width="3" stroke-linecap="round" d="M-41-20Q0-37 41-20M53-13Q74 3 53 17M-53-13Q-74 3-53 17M-41 25Q0 42 41 25"/><g fill="#a82616">${[[-46,-15.500],[46,-15.500],[-46,16],[46,16]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3"/>`).join('')}</g></g>`};
+// zwemband, plat en van voren gezien
+const band=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none"><circle r="31.500" stroke="#ffd98a" stroke-width="2.500"/><circle r="21" stroke="#fff" stroke-width="16"/><circle r="21" stroke="#f0503a" stroke-width="16" pathLength="8" stroke-dasharray="1 1" stroke-dashoffset=".5"/></g>`;
 const wit='#fff8ea';
 
 const SEIZOEN={
@@ -181,8 +178,8 @@ zomer:{naam:'Zomer',sky:'#6fd0f7',css:{ink:'#0f3550',cream:'#fff6dc',edge:'#e0b9
   beeld:()=>`<circle cx="548" cy="142" r="74" fill="#fff3a8" opacity=".55"/><circle cx="548" cy="142" r="52" fill="#ffdf4d"/><g fill="#fff"><path d="M40 98q4-22 28-20 10-20 34-8 26-4 28 28zM664 74q4-20 24-18 12-18 34-4 22-2 24 22z"/></g>
    ${kraan('#9fd3e6')}<path fill="#f6dc9c" d="M0 190q90-34 190-14 90 16 170 6 90-14 190 2t250-14v40H0z"/><path fill="#8fc27a" d="M30 184q8-16 14 0 6-18 14-2 8-14 12 4zM206 181q7-14 12 0 6-16 13 2zM596 186q8-16 13 0 7-16 14 2zM742 180q7-14 12 0 6-16 13 2z"/>
    ${[[92,'#f0503a'],[384,'#2f7df0'],[652,'#ff7fb0']].map(([x,c])=>`<g transform="translate(${x} 200)"><path d="M0 0V-24" stroke="#7a4a33" stroke-width="3"/><path fill="${c}" d="M-22-18q4-20 22-20t22 20z"/><path fill="#fff" d="M-8-18q0-18 8-20 8 2 8 20z"/></g>`).join('')}`,
-  water:()=>zeil(500,238,.62,'#f0503a')+zeil(118,392,1.15,'#ffc21f')+zeil(700,330,.9,'#ff7fb0')+`${band(690,490,1.15)}`,
-  onder:()=>`${band(426,773,.84)}`,
+  water:()=>zeil(500,238,.62,'#f0503a')+zeil(118,392,1.15,'#ffc21f')+zeil(700,330,.9,'#ff7fb0')+`${band(690,490,1.5)}`,
+  onder:()=>`${band(426,781,1.02)}`,
   rand(g,w,h){for(const[x,y,i]of hoek(w,h)){if(i%3)ster(g,x,y,.17,i*.4-1.4,'#ff8a5c');else{const p=(a,c,k)=>{g.fillStyle=c;g.beginPath();g.moveTo(x,y+.17);g.arc(x,y+.02,k,Math.PI*1.08-a,-.08*Math.PI+a);g.closePath();g.fill()};p(0,'#ff9dc0',.2);g.strokeStyle='#d9608c';g.lineWidth=.03;for(const a of[-2.5,-2,-1.57,-1.14,-.64]){g.beginPath();g.moveTo(x,y+.14);g.lineTo(x+Math.cos(a)*.17,y+.02+Math.sin(a)*.17);g.stroke()}}}},
   lucht:['<path d="M1 9q5-6 9 1 4-7 9-1" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>',3,30,24,14,'m']},
 herfst:{naam:'Herfst',sky:'#ffc081',css:{ink:'#3a2415',cream:'#fff0d6',edge:'#d6a767',sea:'#17626b',red:'#d2451e'},go:'#8f2a0e',dok:['#f8deb0','#b5793c','#dfb679'],vloer:['#3a2a26','#4d3932'],
