@@ -1,0 +1,18 @@
+{
+  "name": "Blokkendok",
+  "short_name": "Blokkendok",
+  "description": "Een schuifpuzzel voor één speler. Sleep elk blok naar de poort in zijn eigen kleur.",
+  "lang": "nl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f6f80",
+  "theme_color": "#ffc98f",
+  "icons": [
+    { "src": "icons/blok-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/blok-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/blok-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
