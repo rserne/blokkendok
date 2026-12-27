@@ -2,7 +2,8 @@
 
 Een schuifpuzzel voor één speler. Sleep elk blok over het ponton naar de poort in zijn eigen kleur tot het dok leeg is.
 
-- 25 levels die steeds lastiger worden en allemaal oplosbaar zijn
+- 100 levels die steeds lastiger worden en allemaal oplosbaar zijn
+- Elke dag een nieuwe dagpuzzel, makkelijk op maandag en lastig op zondag, met een reeks
 - Vaste palen, pijlblokken die maar in één richting schuiven en bevroren blokken die smelten als er genoeg andere weg zijn
 - Vier seizoenen die vanzelf met de kalender meewisselen, of zelf te kiezen onder de levelknop
 - Sterren op basis van het kleinst mogelijke aantal zetten, met hints en onbeperkt terugdraaien
@@ -14,7 +15,7 @@ Open de pagina in Safari, tik op Deel en kies Zet op beginscherm.
 
 ## Techniek
 
-Alles staat in `index.html`, zonder bibliotheken en zonder bouwstap. De levels staan bovenaan het script in `LEVELS`, met `par` als het kleinst mogelijke aantal zetten. `sw.js` zorgt voor offline spelen. De voortgang staat in de browser van de speler (`localStorage`).
+Alles staat in `index.html`, zonder bibliotheken en zonder bouwstap. De levels staan bovenaan het script in `LEVELS`, met `par` als het kleinst mogelijke aantal zetten. Level 26 en hoger en de 364 dagpuzzels in `DAG` zijn ingepakt tot korte regels, de uitleg staat erbij. Na 52 weken begint de rij dagpuzzels opnieuw. `sw.js` zorgt voor offline spelen. De voortgang staat in de browser van de speler (`localStorage`).
 
 ## Een nieuwe versie uitbrengen
 
