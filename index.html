@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blokkendok</title>
-<meta name="versie" content="8">
+<meta name="versie" content="9">
 <meta name="description" content="Een schuifpuzzel voor één speler. Sleep elk blok naar de poort in zijn eigen kleur.">
 <meta name="theme-color" content="#ffc98f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -793,7 +793,6 @@ function sprite(p,ice){const k=ice?'i':'n';if(p.spr[k])return p.spr[k];
     for(const[u,v]of[[.29,.25],[.71,.25],[.29,.66],[.71,.66]]){g.fillStyle=d;shape(g,p.c,i+u,j+v+.035,.128);g.globalAlpha=.55;g.fill();g.globalAlpha=1;g.fillStyle=l;shape(g,p.c,i+u,j+v-.02,.128);g.fill();g.fillStyle=b;shape(g,p.c,i+u,j+v+.006,.112);g.fill()}}
   if(p.ax){const[i,j]=p.cells[p.cells.length-1];g.save();g.translate(i+.5,j+.455);if(p.ax===2)g.rotate(Math.PI/2);g.lineCap=g.lineJoin='round'; // dubbele pijl op het laatste vakje
     for(const[k,o]of[[d,.035],['#fff',0]]){g.strokeStyle=k;g.lineWidth=.1;g.beginPath();const u=p.ax===1?0:o,v=p.ax===1?o:0;g.moveTo(-.3+u,v);g.lineTo(.3+u,v);g.moveTo(-.14+u,-.17+v);g.lineTo(-.31+u,v);g.lineTo(-.14+u,.17+v);g.moveTo(.14+u,-.17+v);g.lineTo(.31+u,v);g.lineTo(.14+u,.17+v);g.stroke()}g.restore()}
-  if(!ice&&T.hoed&&P.indexOf(p)%3===0){g.save();g.translate(face[0]+.5,face[1]+.2);T.hoed(g,b,d,l);g.restore()}
   if(ice){const q=document.createElement('canvas');q.width=c.width;q.height=c.height;const v=q.getContext('2d');v.scale(s*dpr,s*dpr);v.translate(m,m);blob(v,p,.025,-.04,'#bfeaf7');g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.6;g.drawImage(q,0,0);g.restore();g.strokeStyle='#ffffffd0';g.lineWidth=.045;g.lineCap='round';
     for(const[i,j]of p.cells){g.beginPath();g.moveTo(i+.16,j+.34);g.lineTo(i+.36,j+.12);g.moveTo(i+.64,j+.8);g.lineTo(i+.84,j+.56);g.moveTo(i+.74,j+.84);g.lineTo(i+.85,j+.72);g.stroke()}}
   return p.spr[k]=c}
@@ -822,12 +821,18 @@ function gate(k,t){const[sd,a,l,c]=L.g[k],[b,d,hi]=COL[c],v=sd<2,on=drag&&P[drag
     else{g.save();g.translate(x,y);g.rotate([0,Math.PI,-Math.PI/2,Math.PI/2][sd]);g.fillStyle='#fff';g.beginPath();g.moveTo(0,-.19);g.lineTo(.21,.03);g.lineTo(.09,.03);g.lineTo(.09,.17);g.lineTo(-.09,.17);g.lineTo(-.09,.03);g.lineTo(-.21,.03);g.closePath();g.fill();g.restore()}}
   g.restore()}
 function look(p,x,y){let best=[0,0],bd=1e9;for(const[sd,a,l,c]of L.g){if(c!==p.c)continue;const gx=sd<2?a+l/2:sd===2?-.5:W+.5,gy=sd<2?(sd===0?-.5:H+.5):a+l/2,dx=gx-x,dy=gy-y,d=Math.hypot(dx,dy)||1;if(d<bd){bd=d;best=[dx/d,dy/d]}}return best}
+// mutsen liggen bovenop alles, zodat een blok of poort erboven ze nooit afdekt
+const draagt=i=>T.hoed&&i%3===0&&P[i].ice<=gone();
+const tril=(i,t)=>{const e=shake[i]?(t-shake[i])/320:1;return e<1?Math.sin(e*22)*.06*(1-e):0};
+function muts(i,x,y,t,up){if(!draagt(i))return;const p=P[i],[a,b]=p.cells[0];
+  if(!p.spr.m){const c=p.spr.m=document.createElement('canvas');c.width=c.height=Math.ceil(1.2*s*dpr);const g=c.getContext('2d');g.scale(s*dpr,s*dpr);g.translate(.6,.6);const[u,d,l]=COL[p.c];T.hoed(g,u,d,l)}
+  cx.drawImage(p.spr.m,x+a+.5-.6+tril(i,t),y+b+.2-.6-(up?.05:0),1.2,1.2)}
 function piece(i,x,y,t,up){const p=P[i],g=cx,ice=p.ice-gone();g.save();g.translate(x,y);
   if(shake[i]){const e=(t-shake[i])/320;if(e<1)g.translate(Math.sin(e*22)*.06*(1-e),0);else delete shake[i]}
   if(up){g.globalAlpha=.32;blob(g,p,.03,.16,'#02161d');g.globalAlpha=1;g.translate(0,-.05)}
   g.drawImage(sprite(p,ice>0),-.3,-.3,p.w+.6,p.h+.6);
   const[a,b]=p.cells[0],X=a+.5,Y=b+.44+(ice<=0&&i%3===0&&T.zak||0);
-  if(ice>0){g.fillStyle='#12343f';g.beginPath();g.arc(X,Y,.29,0,7);g.fill();g.fillStyle='#fff';g.font='400 .42px "Lilita One",Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ice,X,Y+.03)}
+  if(ice>0){g.fillStyle='#12343f';g.beginPath();g.arc(X,Y,.29,0,7);g.fill();g.fillStyle='#fff';g.save();g.translate(X,Y);g.scale(.01,.01);g.font='400 42px "Lilita One",Nunito,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';const m=g.measureText(ice);g.fillText(ice,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);g.restore()}
   else{const[lx,ly]=look(p,x+X,y+Y),bl=!calm.matches&&(t+i*977)%4300<130;
     for(const m of[-.17,.17]){if(bl){g.strokeStyle=COL[p.c][1];g.lineWidth=.05;g.lineCap='round';g.beginPath();g.moveTo(X+m-.1,Y-.05);g.lineTo(X+m+.1,Y-.05);g.stroke()}
       else{g.fillStyle=COL[p.c][1];g.beginPath();g.arc(X+m,Y-.035,.15,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(X+m,Y-.06,.145,0,7);g.fill();g.fillStyle='#10242b';g.beginPath();g.arc(X+m+lx*.06,Y-.06+ly*.06,.075,0,7);g.fill()}}
@@ -842,11 +847,12 @@ function frame(t){requestAnimationFrame(frame);const idle=!drag&&!fx.length&&!bi
     const h=shown[i],k=calm.matches?1:1-Math.exp(-dt*(drag&&drag.i===i?38:22));h[0]+=(a-h[0])*k;h[1]+=(b-h[1])*k;if(Math.abs(a-h[0])+Math.abs(b-h[1])<.004){h[0]=a;h[1]=b}ord.push(i)});
   ord.sort((a,b)=>shown[a][1]+P[a].h-shown[b][1]-P[b].h);
   if(hintAt&&hintAt.k<0){const p=P[hintAt.i],q=hintAt.q;g.save();g.translate(q%W,q/W|0);g.globalAlpha=.45+.25*Math.sin(t/180);blob(g,p,.06,0,'#fff');g.globalAlpha=1;blob(g,p,.13,0,COL[p.c][0],.12);g.restore()}
-  fx=fx.filter(f=>{const e=(t-f.t)/(calm.matches?1:300);if(e>=1){burst(f.i,COL[P[f.i].c][0],14);return false}const d=(f.sd<2?P[f.i].h:P[f.i].w)+.4,k=Math.max(0,e)**1.6*d;const u=Math.min(1,Math.max(0,e)*3),v=f.sd<2;shown[f.i]=[(v?f.x+(f.cx-f.x)*u:f.x)+DX[f.sd]*k,(v?f.y:f.y+(f.cy-f.y)*u)+DY[f.sd]*k];piece(f.i,...shown[f.i],t);return true});
-  for(const i of ord)if(!drag||drag.i!==i){const h=hintAt&&hintAt.i===i&&!calm.matches?Math.abs(Math.sin(t/200))*.08:0;piece(i,shown[i][0],shown[i][1]-h,t,h>0)}
-  if(drag)piece(drag.i,...shown[drag.i],t,true);
+  fx=fx.filter(f=>{const e=(t-f.t)/(calm.matches?1:300);if(e>=1){burst(f.i,COL[P[f.i].c][0],14);return false}const d=(f.sd<2?P[f.i].h:P[f.i].w)+.4,k=Math.max(0,e)**1.6*d;const u=Math.min(1,Math.max(0,e)*3),v=f.sd<2;shown[f.i]=[(v?f.x+(f.cx-f.x)*u:f.x)+DX[f.sd]*k,(v?f.y:f.y+(f.cy-f.y)*u)+DY[f.sd]*k];piece(f.i,...shown[f.i],t);muts(f.i,...shown[f.i],t);return true});
+  const op=[];for(const i of ord)if(!drag||drag.i!==i){const h=hintAt&&hintAt.i===i&&!calm.matches?Math.abs(Math.sin(t/200))*.08:0;piece(i,shown[i][0],shown[i][1]-h,t,h>0);op.push([i,shown[i][0],shown[i][1]-h,t,h>0])}
+  if(drag){piece(drag.i,...shown[drag.i],t,true);op.push([drag.i,...shown[drag.i],t,true])}
   g.restore();
   L.g.forEach((_,k)=>gate(k,t));
+  op.forEach(a=>muts(...a));
   bits=bits.filter(b=>{const e=(t-b.t)/b.d;if(e>=1)return false;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=12*dt;g.globalAlpha=1-e*e;g.fillStyle=b.col;shape(g,b.c,b.x,b.y,.11);g.fill();g.globalAlpha=1;return true})}
 
 /* ---------- slepen ---------- */
