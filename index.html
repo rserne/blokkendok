@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blokkendok</title>
-<meta name="versie" content="10">
+<meta name="versie" content="11">
 <meta name="description" content="Een schuifpuzzel voor één speler. Sleep elk blok naar de poort in zijn eigen kleur.">
 <meta name="theme-color" content="#ffc98f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -66,8 +66,14 @@ canvas{display:block;touch-action:none;cursor:grab}
 canvas.drag{cursor:grabbing}
 #keys button{position:absolute;pointer-events:none;background:none;padding:0;border-radius:10px}
 footer{display:flex;justify-content:center;gap:10px;padding:6px 12px calc(14px + env(safe-area-inset-bottom)*.7)}
-footer button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;min-width:48px;padding:0 14px;background:var(--cream);border-radius:15px;transition:transform .1s}
-footer button:active:not(:disabled){transform:scale(.95);background:var(--edge)}
+footer button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;min-width:48px;padding:0 14px;background:var(--cream);border-radius:15px}
+#hint.aan svg{fill:#ffcf33}
+#hint.denkt svg{animation:gloei .45s ease-in-out infinite alternate}
+@keyframes gloei{from{fill:#ffcf3300}to{fill:#ffcf33}}
+.draai svg{animation:draai .5s cubic-bezier(.3,.7,.3,1)}
+@keyframes draai{to{transform:rotate(360deg)}}
+.wip svg{animation:wip .3s ease-out}
+@keyframes wip{40%{transform:translateX(-6px)}}
 footer button:disabled{opacity:.55;cursor:default}
 footer svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media(max-width:385px){footer{gap:7px}footer button{padding:0 11px}footer button:not(#snd) svg{display:none}}
@@ -110,6 +116,14 @@ dialog h3{margin:0 0 8px;font:400 20px/1.1 "Lilita One",Nunito,sans-serif}
 <dialog id="ls" aria-labelledby="lsh"><div class="kop"><h2 id="lsh">Kies een level</h2><button id="lsx" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg></button></div><button id="dk" type="button"></button><div id="blz" role="group" aria-label="Levelgroep"></div><div id="grid"></div><h3 id="szh">Seizoen</h3><div id="sz" role="group" aria-labelledby="szh"></div><p id="versie"></p></dialog>
 <div id="nieuw" role="status" hidden><span>Er is een nieuwe versie.</span><button id="bij" type="button">Bijwerken</button></div>
 <dialog id="win" aria-labelledby="wh"><div class="st" id="ws"></div><h2 id="wh">Dok leeg!</h2><p id="wp"></p><button class="go" id="next" type="button">Volgend level</button><button class="sec" id="re" type="button">Nog een keer spelen</button></dialog>
+
+<style>
+/* ingedrukt, blijft kort staan zodat je ook een snelle tik ziet */
+button{transition:transform .18s ease-out,background-color .18s,color .18s}
+button.in{transform:scale(.92);transition:none}
+footer button.in,#knop button.in,#grid button.in,#sz button.in,#blz button.in,#lsx.in{background:var(--ink);color:var(--cream)}
+.go.in{background:var(--go)}
+</style>
 
 <script>
 {
@@ -692,7 +706,7 @@ const vandaag=()=>{const d=new Date;return Math.round(Date.UTC(d.getFullYear(),d
 const datum=n=>new Date(n*864e5).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const reeks=()=>S.dag.laatst>=vandaag()-1?S.dag.reeks:0;
 function dag(cur){const n=vandaag(),D=S.dag;if(D.n!==n){D.n=n;D.cur=cur=null}S.mode='dag';opzet(uitpak(DAG[Math.floor((n+3)/7)%52*7+(n+3)%7]),cur)}
-const opnieuw=()=>S.mode==='dag'?dag(null):load(S.lvl);
+const opnieuw=()=>{const o=shown,n=P&&P.length;S.mode==='dag'?dag(null):load(S.lvl);if(n===P.length&&o.length===n)shown=o}; // blokken glijden terug naar hun plek
 function opzet(lv,cur){L=lv;W=L.w;H=L.h;busy++;beurt++;
   P=L.p.map(([c,x,y,sh,ax,ice])=>{const r=sh.split('/'),cells=[];r.forEach((t,j)=>[...t].forEach((k,i)=>k==='1'&&cells.push([i,j])));return{c,x,y,ax,ice,cells,w:r[0].length,h:r.length,spr:{}}});
   P.forEach(p=>{p.lo=[];p.hi=[];for(let q=0;q<W*H;q++){let a=0,b=0;if(q%W+p.w<=W&&(q/W|0)+p.h<=H)for(const[i,j]of p.cells){const k=q+j*W+i;k<32?a|=1<<k:b|=1<<(k-32)}p.lo.push(a);p.hi.push(b)}});
@@ -759,7 +773,7 @@ function ui(msg){
   const dg=S.mode==='dag',D=S.dag;$('lv').textContent=`Level ${S.lvl+1}`;$('lv').setAttribute('aria-current',!dg);$('dg').setAttribute('aria-current',dg);$('dg').classList.toggle('nieuw',D.klaar!==vandaag());
   $('score').textContent=`${mv} ${mv===1?'zet':'zetten'}, kan in ${L.par}`;
   const t=dg?(D.klaar===D.n&&!done?`Al opgelost in ${D.mv} zetten. Morgen is er een nieuwe.`:mv<3?`Dagpuzzel van ${datum(D.n)}`:''):S.lvl===0?'Sleep elk blok naar de poort in zijn kleur.':P.some(p=>p.ice)&&mv<4?'IJs smelt als er blokken weg zijn.':P.some(p=>p.ax)&&mv<4?'Pijlen tonen de enige richting.':S.lvl===1&&mv<4?'Het blok moet door de poort passen.':'';
-  $('tip').textContent=msg||t;$('undo').disabled=!hist.length||done;
+  $('tip').textContent=msg||t;$('undo').disabled=!hist.length||done;$('hint').classList.toggle('aan',!!hintAt);
   $('snd').setAttribute('aria-pressed',!S.mute);$('on').style.display=S.mute?'none':'';$('off').style.display=S.mute?'':'none';
   keys();save()}
 function keys(){const k=$('keys');if(k.children.length!==P.length||k.dataset.l!=beurt){k.dataset.l=beurt;k.innerHTML=P.map((_,i)=>`<button type="button" data-i="${i}"></button>`).join('')}
@@ -893,7 +907,16 @@ $('undo').onclick=undo;$('again').onclick=opnieuw;$('re').onclick=()=>{$('win').
 $('next').onclick=()=>{$('win').close();S.mode==='dag'?S.dag.n!==vandaag()?dag(null):naarLevel():S.lvl<LEVELS.length-1?load(S.lvl+1):levels()};
 $('win').addEventListener('cancel',e=>e.preventDefault());$('ls').addEventListener('cancel',()=>{if(done)opnieuw()});
 $('snd').onclick=()=>{S.mute=!S.mute;ui();tone(520,.1,.08)};
-$('hint').onclick=async()=>{if(done||drag)return;const b=$('hint');b.disabled=true;const n=busy,h=await solve(pos);b.disabled=false;if(n!==busy||drag)return;hintAt=h;ui(!h?'Even geen hint gevonden.':h.k>=0?'Dit blok kan er nu uit.':'Schuif dit blok hierheen.')};
+let denkt=false;
+$('hint').onclick=async()=>{if(done||drag||denkt)return;const b=$('hint'),n=busy;denkt=true;b.classList.add('denkt');const h=await solve(pos);denkt=false;b.classList.remove('denkt');if(n!==busy||drag)return;hintAt=h;ui(!h?'Even geen hint gevonden.':h.k>=0?'Dit blok kan er nu uit.':'Schuif dit blok hierheen.')};
+// voelbare knoppen, met een minimale duur omdat een tik op een telefoon heel kort is
+let vast=null,vastT=0;
+const druk=b=>{los();vast=b;vastT=performance.now();b.classList.add('in')},los=()=>{const b=vast;if(!b)return;vast=null;setTimeout(()=>b!==vast&&b.classList.remove('in'),Math.max(0,170-(performance.now()-vastT)))};
+const speel=(b,k)=>{b.classList.remove(k);void b.offsetWidth;b.classList.add(k)};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled)druk(b)});
+document.addEventListener('pointerup',los);document.addEventListener('pointercancel',los);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;if(!b.classList.contains('in')){druk(b);los()}
+  if(b.id==='again')speel(b,'draai');if(b.id==='undo')speel(b,'wip');if(b.id!=='undo'&&b.id!=='snd')tone(b.id==='again'?300:620,.05,.06)},true);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
 const ro=new ResizeObserver(()=>L&&size());ro.observe($('m'));
 document.fonts&&document.fonts.ready.then(()=>L&&size());
