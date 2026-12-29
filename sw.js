@@ -1,6 +1,6 @@
 // Bij elke nieuwe versie ophogen, hier en in <meta name="versie"> in index.html.
 // De app op de telefoon ziet daaraan dat er een update is.
-const VERSIE = '9';
+const VERSIE = '10';
 const CACHE = 'blokkendok-v' + VERSIE;
 const BESTANDEN = ['manifest.webmanifest', 'fonts/lilita-one.woff2', 'fonts/nunito.woff2',
   'icons/blok-180.png', 'icons/blok-192.png', 'icons/blok-512.png'];
